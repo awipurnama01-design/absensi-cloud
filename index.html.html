@@ -1,0 +1,52 @@
+/**
+ * Konfigurasi Firebase yang telah dioptimalkan untuk lingkungan aplikasi ini.
+ * Menggunakan variabel global yang disediakan oleh sistem untuk keamanan.
+ */
+
+import { initializeApp } from "firebase/app";
+import { getAuth, signInAnonymously } from "firebase/auth";
+import { getFirestore } from "firebase/firestore";
+
+// Mengambil konfigurasi dari variabel global sistem
+const firebaseConfig = typeof __firebase_config !== 'undefined' 
+  ? JSON.parse(__firebase_config) 
+  : {
+      // Fallback jika dijalankan di luar lingkungan sistem (opsional)
+      apiKey: "AIzaSyAQfRZHj_tPhx-xqBoSx9rlIkIS7Urbnyo",
+      authDomain: "sistem-absensi-kelas-c7b4a.firebaseapp.com",
+      projectId: "sistem-absensi-kelas-c7b4a",
+      storageBucket: "sistem-absensi-kelas-c7b4a.firebasestorage.app",
+      messagingSenderId: "649704788757",
+      appId: "1:649704788757:web:45b9fff52a7a3431cecf1c"
+    };
+
+// Inisialisasi Firebase
+const app = initializeApp(firebaseConfig);
+
+// Inisialisasi layanan yang akan digunakan
+export const auth = getAuth(app);
+export const db = getFirestore(app);
+
+// Inisialisasi app ID untuk struktur path Firestore
+export const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+
+/**
+ * Fungsi untuk autentikasi awal.
+ * Selalu panggil fungsi ini di komponen utama (App.jsx/App.js) 
+ * saat aplikasi pertama kali dimuat.
+ */
+export const initAuth = async () => {
+  try {
+    if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+      // Menggunakan token khusus jika tersedia
+      await import('firebase/auth').then(({ signInWithCustomToken }) => 
+        signInWithCustomToken(auth, __initial_auth_token)
+      );
+    } else {
+      // Fallback ke autentikasi anonim
+      await signInAnonymously(auth);
+    }
+  } catch (error) {
+    console.error("Gagal melakukan autentikasi:", error);
+  }
+};
